@@ -1,0 +1,63 @@
+import streamlit as st
+import pandas as pd
+import numpy as np
+import altair as alt
+import plotly.express as px
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.metrics import r2_score, accuracy_score, confusion_matrix
+
+# --------------------------- #
+# Page setup
+# --------------------------- #
+st.set_page_config(page_title="🚀 Next-Level Streamlit Dashboard", layout="wide")
+
+st.title("🚀 Next-Level Streamlit Data Analytics Dashboard")
+st.caption("Upload your CSV or use sample data — explore, visualize, and build quick ML models interactively.")
+
+# --------------------------- #
+# Sidebar: Data upload / generation
+# --------------------------- #
+st.sidebar.header("📂 Data Input")
+uploaded_file = st.sidebar.file_uploader("Upload CSV file", type=["csv"])
+
+@st.cache_data
+def load_data(file):
+    return pd.read_csv(file)
+
+@st.cache_data
+def generate_sample(n=300, seed=42):
+    np.random.seed(seed)
+    df = pd.DataFrame({
+        "Age": np.random.randint(18, 65, n),
+        "Salary": np.random.normal(50000, 15000, n).astype(int),
+        "Department": np.random.choice(["HR", "Finance", "IT", "Sales"], n),
+        "Experience": np.random.randint(1, 25, n),
+        "PerformanceScore": np.random.choice(["Excellent", "Good", "Average", "Poor"], n)
+    })
+    return df
+
+if uploaded_file:
+    df = load_data(uploaded_file)
+    st.sidebar.success("✅ File uploaded successfully!")
+else:
+    df = generate_sample()
+    st.sidebar.info("📊 Using sample dataset.")
+
+# --------------------------- #
+# Sidebar Filters
+# --------------------------- #
+st.sidebar.header("🔍 Data Filters")
+
+filtered_df = df.copy()
+
+# Category filters
+for col in df.select_dtypes(include=["object", "category"]).columns:
+    options = st.sidebar.multiselect(f"Filter {col}", df[col].unique(), default=df[col].unique())
+    filtered_df = filtered_df[filtered_df[col].isin(options)]
+
+# Numeric filters
+for
